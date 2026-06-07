@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KDG - دیارییەکی ئەفسوناوی 🌌</title>
+    
+    <style>
+        @font-face {
+            font-family: 'MyKdgFont';
+            src: url('KDG-FONT.ttf') format('truetype');
+            font-weight: normal;
+            font-style: normal;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #05020a;
+            color: #ffffff;
+            font-family: 'MyKdgFont', 'Segoe UI', Tahoma, sans-serif;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+        }
+
+        .container {
+            position: relative;
+            z-index: 2;
+            text-align: center;
+            width: 90%;
+            max-width: 540px;
+            pointer-events: none;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100%;
+        }
+
+        .logo-btn {
+            width: 180px;
+            height: auto;
+            cursor: pointer;
+            pointer-events: auto;
+            position: absolute;
+            transition: filter 0.5s ease;
+            filter: drop-shadow(0 0 15px rgba(255, 51, 102, 0.3));
+            animation: pulseLogo 3s ease-in-out infinite;
+        }
+
+        @keyframes pulseLogo {
+            0% {
+                transform: scale(1);
+                filter: drop-shadow(0 0 15px rgba(255, 51, 102, 0.3));
+            }
+            50% {
+                transform: scale(1.12);
+                filter: drop-shadow(0 0 30px rgba(255, 51, 102, 0.7));
+            }
+            100% {
+                transform: scale(1);
+                filter: drop-shadow(0 0 15px rgba(255, 51, 102, 0.3));
+            }
+        }
+
+        .logo-btn:hover {
+            animation-play-state: paused;
+            transform: scale(1.15);
+            filter: drop-shadow(0 0 35px rgba(255, 51, 102, 0.9));
+        }
+
+        .card-luxury {
+            background: rgba(13, 6, 26, 0.4);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 35px 25px;
+            border-radius: 24px;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.6);
+            opacity: 0;
+            transition: opacity 1.5s ease, transform 1.5s ease;
+            position: absolute;
+            width: 100%;
+            top: 52%;
+            transform: translateY(-50%) scale(0.9);
+        }
+
+        .card-luxury.show {
+            opacity: 1;
+            transform: translateY(-50%) scale(1);
+        }
+
+        .card-luxury.fade-out {
+            opacity: 0;
+            transform: translateY(-80%) scale(0.8);
+            transition: all 2s ease;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .title {
+            font-size: 2rem;
+            background: linear-gradient(to right, #ff3366, #ff99cc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .text-message {
+            color: #ffffff;
+            font-size: 1.25rem;
+            line-height: 1.9;
+            text-align: justify;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+        }
+
+        .final-love-text {
+            font-size: 3.5rem;
+            font-family: 'MyKdgFont', sans-serif;
+            color: #ffffff;
+            text-shadow: 0 0 20px #ff3366, 0 0 40px #ff0033;
+            font-weight: bold;
+            letter-spacing: 2px;
+            display: inline-block;
+            position: absolute;
+            white-space: nowrap;
+            left: 50%;
+            transform: translateX(-50%);
+            transition: opacity 1s ease;
+            opacity: 1;
+        }
+
+        .final-love-text.fade-out {
+            opacity: 0;
+        }
+
+        .brand-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            width: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .final-logo {
+            width: 150px;
+            height: auto;
+            margin-bottom: 25px;
+            opacity: 0;
+            transform: scale(0);
+            transition: transform 1.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 1s ease;
+            filter: drop-shadow(0 0 20px rgba(0, 198, 255, 0.5));
+        }
+
+        .final-logo.show {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .brand-text {
+            font-size: 2.8rem;
+            font-family: 'MyKdgFont', sans-serif;
+            color: #ffffff;
+            text-shadow: 0 0 15px rgba(0, 198, 255, 0.6), 0 0 30px rgba(0, 198, 255, 0.3);
+            font-weight: bold;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="particleCanvas"></canvas>
+
+    <div class="container">
+        <img id="activateBtn" src="KDG-LOGO.png" alt="KDG Logo" class="logo-btn">
+
+        <div id="messageCard" class="card-luxury hidden">
+            <!-- سەر دێڕی نوێی نامەکە -->
+            <h1 class="title">بۆ ئازیزترینم 🤍</h1>
+            <p class="text-message" id="typedText"></p>
+        </div>
+
+        <div id="finalContainer" class="hidden">
+            <p id="loveTyped" class="final-love-text"></p>
+        </div>
+
+        <div id="brandContainer" class="brand-container hidden">
+            <img id="finalLogo" src="KDG-LOGO.png" alt="KDG Final Logo" class="final-logo">
+            <p id="brandTyped" class="brand-text"></p>
+        </div>
+    </div>
+
+    <audio id="pianoMusic" loop>
+        <source src="KDG-music .mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        const activateBtn = document.getElementById('activateBtn');
+        const messageCard = document.getElementById('messageCard');
+        const pianoMusic = document.getElementById('pianoMusic');
+        const typedText = document.getElementById('typedText');
+        const finalContainer = document.getElementById('finalContainer');
+        const loveTyped = document.getElementById('loveTyped');
+        
+        const brandContainer = document.getElementById('brandContainer');
+        const finalLogo = document.getElementById('finalLogo');
+        const brandTyped = document.getElementById('brandTyped');
+
+        // لێرەدا دەقە نوێیەکەت بە ڕێکوپێکی جێگیر کراوە
+        const kdgMessage = "لەو ڕۆژەوەی تۆ لە ژیانمدا هەی، هەموو چرکەیەک مانا و جوانییەکی تایبەتی هەیە. تۆ تەنها خۆشەویستی من نیت، تۆ ئارامیی دڵ و ڕووناکیی ڕێگامیت.\n\n\"خۆشویستنی تۆ، جوانترین و ڕاستترین هەستە کە لە دڵمدا هەیە.\"\n\nسوپاس کە هەی و ژیانم پێشکەش بە تۆ بێت. تا کۆتا لێدانی دڵم، هەمیشە خۆشم دەوێیت.\n\nلە ناخی دڵمەوە،";
+        const finalLoveStr = "I LOVE YOU LANA";
+        const brandStr = "Kurd Digital Gift";
+
+        let particles = [];
+        let phase = 'cosmic'; 
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function getHeartPoint(angle, scale) {
+            const x = 16 * Math.pow(Math.sin(angle), 3);
+            const y = 13 * Math.cos(angle) - 5 * Math.cos(2*angle) - 2 * Math.cos(3*angle) - Math.cos(4*angle);
+            return { x: x * scale, y: -y * scale };
+        }
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.radius = Math.random() * 1.6 + 0.6;
+                this.color = `hsl(${Math.random() * 12 + 354}, 100%, ${Math.random() * 20 + 55}%)`; 
+                this.angle = Math.random() * Math.PI * 2;
+                this.speed = Math.random() * 0.02 + 0.015;
+                this.gravity = Math.random() * 0.1 + 0.05; 
+                this.fallSpeed = Math.random() * 2 + 1;
+            }
+
+            update() {
+                if (phase === 'cosmic') {
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                    if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+                } 
+                else if (phase === 'heart') {
+                    const centerX = canvas.width / 2;
+                    const centerY = canvas.height / 2 - 80;
+                    const scale = Math.min(canvas.width, canvas.height) / 30;
+                    const p = getHeartPoint(this.angle, scale);
+                    
+                    this.x += (centerX + p.x - this.x) * this.speed;
+                    this.y += (centerY + p.y - this.y) * this.speed;
+                } 
+                else if (phase === 'melt') {
+                    this.vy += this.gravity;
+                    this.y += this.fallSpeed + this.vy;
+                    this.x += (Math.random() - 0.5) * 0.5; 
+                }
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.shadowBlur = phase === 'heart' ? 6 : 0;
+                ctx.shadowColor = '#ff0033';
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < 750; i++) { 
+                particles.push(new Particle());
+            }
+        }
+        initParticles();
+
+        function animate() {
+            ctx.fillStyle = 'rgba(5, 2, 10, 0.22)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        activateBtn.addEventListener('click', () => {
+            if (document.documentElement.requestFullscreen) {
+                document.documentElement.requestFullscreen();
+            } else if (document.documentElement.mozRequestFullScreen) { 
+                document.documentElement.mozRequestFullScreen();
+            } else if (document.documentElement.webkitRequestFullscreen) { 
+                document.documentElement.webkitRequestFullscreen();
+            } else if (document.documentElement.msRequestFullscreen) { 
+                document.documentElement.msRequestFullscreen();
+            }
+
+            activateBtn.style.opacity = '0';
+            
+            pianoMusic.volume = 0.8;
+            pianoMusic.play().catch(e => console.log("کێشەیەک لە لێدانی دەنگەکەدا هەیە: ", e));
+
+            setTimeout(() => {
+                activateBtn.classList.add('hidden');
+                messageCard.classList.remove('hidden');
+                phase = 'heart';
+
+                setTimeout(() => {
+                    messageCard.classList.add('show');
+                    startTyping();
+                }, 400);
+            }, 500);
+        });
+
+        let letterIndex = 0;
+        function startTyping() {
+            if (letterIndex < kdgMessage.length) {
+                let char = kdgMessage.charAt(letterIndex);
+                if (char === "\n") {
+                    typedText.innerHTML += "<br>";
+                } else {
+                    typedText.innerHTML += char;
+                }
+                letterIndex++;
+                setTimeout(startTyping, 110);
+            } else {
+                setTimeout(() => {
+                    messageCard.classList.add('fade-out'); 
+                    phase = 'melt'; 
+                    
+                    setTimeout(() => {
+                        messageCard.classList.add('hidden');
+                        finalContainer.classList.remove('hidden');
+                        startFinalTyping(); 
+                    }, 2000); 
+                    
+                }, 8000); 
+            }
+        }
+
+        let finalLetterIndex = 0;
+        function startFinalTyping() {
+            if (finalLetterIndex < finalLoveStr.length) {
+                loveTyped.innerHTML += finalLoveStr.charAt(finalLetterIndex);
+                finalLetterIndex++;
+                setTimeout(startFinalTyping, 150);
+            } else {
+                setTimeout(() => {
+                    loveTyped.classList.add('fade-out'); 
+                    
+                    setTimeout(() => {
+                        finalContainer.classList.add('hidden'); 
+                        brandContainer.classList.remove('hidden'); 
+                        startBrandTyping(); 
+                    }, 1000); 
+                    
+                }, 3000);
+            }
+        }
+
+        let brandLetterIndex = 0;
+        function startBrandTyping() {
+            if (brandLetterIndex < brandStr.length) {
+                brandTyped.innerHTML += brandStr.charAt(brandLetterIndex);
+                brandLetterIndex++;
+                setTimeout(startBrandTyping, 120);
+            } else {
+                setTimeout(() => {
+                    finalLogo.classList.add('show');
+                }, 500);
+            }
+        }
+    </script>
+</body>
+</html>
